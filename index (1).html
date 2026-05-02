@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UIU BookStore — United International University</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1208;
+    --cream: #faf6ef;
+    --warm: #f2e8d5;
+    --gold: #c8922a;
+    --gold-light: #e8b84b;
+    --red: #c0392b;
+    --green: #2e7d52;
+    --border: #ddd4c0;
+    --shadow: 0 4px 24px rgba(26,18,8,0.10);
+    --radius: 10px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--ink); min-height: 100vh; }
+
+  /* NAV */
+  nav {
+    background: var(--ink);
+    position: sticky; top: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 2rem; height: 62px;
+    border-bottom: 3px solid var(--gold);
+  }
+  .nav-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+  .nav-logo-icon { width: 36px; height: 36px; background: var(--gold); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+  .nav-logo-text { color: #fff; font-family: 'Playfair Display', serif; font-size: 1.25rem; font-weight: 700; letter-spacing: 0.5px; }
+  .nav-logo-text span { color: var(--gold-light); }
+  .nav-links { display: flex; gap: 1.5rem; }
+  .nav-links a { color: #e0d8cc; text-decoration: none; font-size: 0.9rem; font-weight: 500; transition: color .2s; }
+  .nav-links a:hover { color: var(--gold-light); }
+  .nav-right { display: flex; align-items: center; gap: 1rem; }
+  .cart-btn {
+    background: var(--gold); color: var(--ink); border: none; border-radius: 8px;
+    padding: 7px 18px; font-weight: 700; font-size: 0.9rem; cursor: pointer;
+    display: flex; align-items: center; gap: 6px; transition: background .2s;
+  }
+  .cart-btn:hover { background: var(--gold-light); }
+  .cart-count {
+    background: var(--red); color: #fff; border-radius: 50%;
+    width: 20px; height: 20px; font-size: 0.72rem; display: flex; align-items: center; justify-content: center; font-weight: 700;
+  }
+
+  /* HERO */
+  .hero {
+    background: linear-gradient(135deg, var(--ink) 60%, #2c1f0a 100%);
+    padding: 64px 2rem 56px;
+    display: flex; align-items: center; justify-content: center; flex-direction: column;
+    text-align: center; position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: ''; position: absolute; inset: 0;
+    background: repeating-linear-gradient(45deg, transparent, transparent 40px, rgba(200,146,42,0.04) 40px, rgba(200,146,42,0.04) 80px);
+  }
+  .hero-badge {
+    background: rgba(200,146,42,0.18); color: var(--gold-light);
+    border: 1px solid rgba(200,146,42,0.35);
+    border-radius: 999px; padding: 4px 16px; font-size: 0.8rem;
+    letter-spacing: 1.5px; text-transform: uppercase; font-weight: 600; margin-bottom: 18px;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif; font-size: clamp(2rem, 5vw, 3.6rem);
+    color: #fff; font-weight: 900; line-height: 1.12; margin-bottom: 14px;
+  }
+  .hero h1 em { color: var(--gold-light); font-style: normal; }
+  .hero p { color: #c9bfad; font-size: 1.1rem; max-width: 540px; line-height: 1.65; margin-bottom: 28px; }
+  .hero-ctas { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  .btn-primary {
+    background: var(--gold); color: var(--ink); border: none; border-radius: 8px;
+    padding: 12px 28px; font-weight: 700; font-size: 1rem; cursor: pointer; transition: all .2s;
+    text-decoration: none; display: inline-block;
+  }
+  .btn-primary:hover { background: var(--gold-light); transform: translateY(-1px); }
+  .btn-outline {
+    background: transparent; color: #fff;
+    border: 2px solid rgba(255,255,255,0.3); border-radius: 8px;
+    padding: 12px 28px; font-weight: 600; font-size: 1rem; cursor: pointer; transition: all .2s;
+    text-decoration: none; display: inline-block;
+  }
+  .btn-outline:hover { border-color: var(--gold-light); color: var(--gold-light); }
+  .hero-stats { display: flex; gap: 40px; margin-top: 40px; }
+  .hero-stat { text-align: center; }
+  .hero-stat strong { display: block; font-family: 'Playfair Display', serif; font-size: 1.8rem; color: var(--gold-light); font-weight: 700; }
+  .hero-stat span { color: #8a7e6e; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 1px; }
+
+  /* TRUST BAR */
+  .trust-bar {
+    background: var(--warm); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    padding: 12px 2rem; display: flex; justify-content: center; gap: 32px; flex-wrap: wrap;
+  }
+  .trust-item { display: flex; align-items: center; gap: 6px; font-size: 0.85rem; color: #5a4e3a; font-weight: 500; }
+  .trust-icon { font-size: 1rem; }
+
+  /* SEARCH & FILTER */
+  .shop-section { max-width: 1200px; margin: 0 auto; padding: 2.5rem 1.5rem; }
+  .section-title { font-family: 'Playfair Display', serif; font-size: 1.9rem; font-weight: 700; margin-bottom: 6px; }
+  .section-sub { color: #7a6e5a; font-size: 0.95rem; margin-bottom: 1.5rem; }
+  .search-filter-bar {
+    display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 2rem;
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 14px 16px; box-shadow: var(--shadow);
+  }
+  .search-wrap { position: relative; flex: 1; min-width: 200px; }
+  .search-wrap input {
+    width: 100%; padding: 9px 14px 9px 38px;
+    border: 1px solid var(--border); border-radius: 7px;
+    font-family: 'DM Sans', sans-serif; font-size: 0.95rem; background: var(--cream);
+    color: var(--ink); outline: none; transition: border .2s;
+  }
+  .search-wrap input:focus { border-color: var(--gold); }
+  .search-wrap .search-icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); font-size: 1rem; color: #9a8e7a; pointer-events: none; }
+  select {
+    padding: 9px 32px 9px 12px; border: 1px solid var(--border); border-radius: 7px;
+    font-family: 'DM Sans', sans-serif; font-size: 0.9rem;
+    background: var(--cream); color: var(--ink); outline: none; cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%239a8e7a'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 10px center;
+    transition: border .2s;
+  }
+  select:focus { border-color: var(--gold); }
+  .filter-count { font-size: 0.85rem; color: #9a8e7a; align-self: center; margin-left: auto; font-family: 'DM Mono', monospace; }
+
+  /* PRODUCT GRID */
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 20px;
+  }
+  .product-card {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+    overflow: hidden; transition: all .22s; cursor: pointer;
+    display: flex; flex-direction: column;
+  }
+  .product-card:hover { transform: translateY(-3px); box-shadow: 0 10px 32px rgba(26,18,8,0.13); border-color: var(--gold); }
+  .product-img {
+    width: 100%; aspect-ratio: 3/4; object-fit: cover;
+    background: var(--warm); position: relative; overflow: hidden;
+  }
+  .product-img-placeholder {
+    width: 100%; aspect-ratio: 3/4;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-size: 2.8rem; background: linear-gradient(135deg, var(--warm), #e8dcc8);
+    position: relative;
+  }
+  .product-img-placeholder .book-spine {
+    position: absolute; left: 0; top: 0; bottom: 0; width: 14px;
+    background: var(--gold); opacity: 0.6;
+  }
+  .badge {
+    position: absolute; top: 8px; right: 8px; padding: 3px 9px;
+    border-radius: 999px; font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+  }
+  .badge-new { background: var(--green); color: #fff; }
+  .badge-sale { background: var(--red); color: #fff; }
+  .badge-low { background: #e67e22; color: #fff; }
+  .product-info { padding: 14px 14px 12px; flex: 1; display: flex; flex-direction: column; }
+  .product-cat { font-size: 0.72rem; color: var(--gold); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; margin-bottom: 4px; }
+  .product-title { font-family: 'Playfair Display', serif; font-size: 0.98rem; font-weight: 700; line-height: 1.3; margin-bottom: 3px; }
+  .product-author { font-size: 0.8rem; color: #7a6e5a; margin-bottom: 8px; }
+  .product-avail { font-size: 0.75rem; font-weight: 600; }
+  .avail-in { color: var(--green); }
+  .avail-low { color: #e67e22; }
+  .avail-out { color: var(--red); }
+  .product-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
+  .product-price { font-family: 'DM Mono', monospace; font-size: 1.05rem; font-weight: 600; color: var(--ink); }
+  .product-price .old-price { text-decoration: line-through; color: #a09080; font-size: 0.82rem; display: block; }
+  .add-btn {
+    background: var(--gold); color: var(--ink); border: none; border-radius: 7px;
+    padding: 7px 13px; font-size: 0.82rem; font-weight: 700; cursor: pointer; transition: all .2s;
+    white-space: nowrap;
+  }
+  .add-btn:hover { background: var(--gold-light); transform: scale(1.04); }
+  .add-btn:disabled { background: #ccc; cursor: not-allowed; color: #888; transform: none; }
+
+  /* CART SIDEBAR */
+  .cart-overlay {
+    position: fixed; inset: 0; background: rgba(26,18,8,0.55); z-index: 200;
+    opacity: 0; pointer-events: none; transition: opacity .25s;
+  }
+  .cart-overlay.open { opacity: 1; pointer-events: all; }
+  .cart-sidebar {
+    position: fixed; right: 0; top: 0; bottom: 0; width: 380px; max-width: 95vw;
+    background: #fff; z-index: 201; box-shadow: -8px 0 40px rgba(26,18,8,0.18);
+    display: flex; flex-direction: column;
+    transform: translateX(100%); transition: transform .3s cubic-bezier(.4,0,.2,1);
+  }
+  .cart-sidebar.open { transform: translateX(0); }
+  .cart-header {
+    padding: 18px 20px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--ink);
+  }
+  .cart-header h2 { font-family: 'Playfair Display', serif; color: #fff; font-size: 1.2rem; }
+  .cart-close { background: none; border: none; color: #fff; font-size: 1.5rem; cursor: pointer; padding: 2px 8px; border-radius: 4px; }
+  .cart-close:hover { background: rgba(255,255,255,0.1); }
+  .cart-items { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .cart-empty { text-align: center; padding: 50px 20px; color: #9a8e7a; }
+  .cart-empty .empty-icon { font-size: 3rem; margin-bottom: 12px; }
+  .cart-item {
+    display: flex; gap: 12px; padding: 12px; background: var(--cream);
+    border: 1px solid var(--border); border-radius: 8px;
+  }
+  .cart-item-img {
+    width: 52px; height: 68px; border-radius: 4px;
+    background: var(--warm); display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem; flex-shrink: 0;
+  }
+  .cart-item-info { flex: 1; }
+  .cart-item-title { font-size: 0.88rem; font-weight: 600; margin-bottom: 3px; line-height: 1.3; }
+  .cart-item-price { font-family: 'DM Mono', monospace; font-size: 0.85rem; color: var(--gold); font-weight: 600; }
+  .cart-item-controls { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+  .qty-btn {
+    width: 24px; height: 24px; border: 1px solid var(--border); border-radius: 4px;
+    background: #fff; cursor: pointer; font-size: 0.9rem; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; transition: all .15s;
+  }
+  .qty-btn:hover { background: var(--gold); border-color: var(--gold); }
+  .qty-num { font-size: 0.88rem; font-weight: 600; min-width: 20px; text-align: center; }
+  .remove-btn { background: none; border: none; color: var(--red); cursor: pointer; font-size: 1rem; margin-left: auto; padding: 2px; }
+  .cart-footer { padding: 16px 20px; border-top: 1px solid var(--border); }
+  .cart-subtotal { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 0.9rem; }
+  .cart-total { display: flex; justify-content: space-between; font-weight: 700; font-size: 1.05rem; border-top: 1px solid var(--border); padding-top: 10px; margin-bottom: 14px; }
+  .checkout-btn {
+    width: 100%; background: var(--gold); color: var(--ink); border: none; border-radius: 8px;
+    padding: 13px; font-weight: 700; font-size: 1rem; cursor: pointer; transition: all .2s;
+  }
+  .checkout-btn:hover { background: var(--gold-light); }
+
+  /* CHECKOUT MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(26,18,8,0.65); z-index: 300;
+    display: none; align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: #fff; border-radius: 14px; width: 100%; max-width: 600px;
+    max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(26,18,8,0.25);
+  }
+  .modal-header {
+    background: var(--ink); padding: 18px 24px; border-radius: 14px 14px 0 0;
+    display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0;
+  }
+  .modal-header h2 { font-family: 'Playfair Display', serif; color: #fff; font-size: 1.2rem; }
+  .modal-body { padding: 24px; }
+  .form-section-title { font-family: 'Playfair Display', serif; font-size: 1.05rem; font-weight: 700; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 2px solid var(--warm); display: flex; align-items: center; gap: 8px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .form-group { margin-bottom: 14px; }
+  .form-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 5px; color: #3a3028; }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%; padding: 10px 13px; border: 1.5px solid var(--border); border-radius: 7px;
+    font-family: 'DM Sans', sans-serif; font-size: 0.95rem; background: var(--cream);
+    color: var(--ink); outline: none; transition: border .2s;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--gold); }
+  .payment-options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+  .payment-option {
+    border: 2px solid var(--border); border-radius: 8px; padding: 12px 16px;
+    cursor: pointer; transition: all .2s; display: flex; align-items: center; gap: 12px;
+  }
+  .payment-option.selected { border-color: var(--gold); background: #fdf8ef; }
+  .payment-option input[type="radio"] { accent-color: var(--gold); width: 16px; height: 16px; }
+  .payment-option-info strong { display: block; font-size: 0.9rem; }
+  .payment-option-info span { font-size: 0.78rem; color: #7a6e5a; }
+  .payment-icon { font-size: 1.5rem; }
+  .bopis-box {
+    background: #f0f8f4; border: 2px solid #a8d5bc; border-radius: 8px;
+    padding: 14px 16px; display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px;
+  }
+  .bopis-box input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--green); margin-top: 2px; flex-shrink: 0; }
+  .bopis-info strong { display: block; font-size: 0.9rem; font-weight: 700; color: var(--green); }
+  .bopis-info span { font-size: 0.8rem; color: #4a7a60; }
+  .order-summary-row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 0.9rem; border-bottom: 1px solid var(--warm); }
+  .order-total-row { display: flex; justify-content: space-between; padding: 10px 0; font-weight: 700; font-size: 1.05rem; }
+  .place-order-btn {
+    width: 100%; background: var(--green); color: #fff; border: none; border-radius: 9px;
+    padding: 14px; font-weight: 700; font-size: 1.05rem; cursor: pointer; transition: all .2s; margin-top: 8px;
+  }
+  .place-order-btn:hover { background: #256644; transform: translateY(-1px); }
+
+  /* SUCCESS */
+  .success-modal {
+    position: fixed; inset: 0; background: rgba(26,18,8,0.65); z-index: 400;
+    display: none; align-items: center; justify-content: center; padding: 20px;
+  }
+  .success-modal.open { display: flex; }
+  .success-box {
+    background: #fff; border-radius: 16px; padding: 40px 36px; text-align: center;
+    max-width: 420px; width: 100%; box-shadow: 0 20px 60px rgba(26,18,8,0.25);
+  }
+  .success-icon { font-size: 4rem; margin-bottom: 14px; }
+  .success-box h2 { font-family: 'Playfair Display', serif; font-size: 1.6rem; margin-bottom: 10px; color: var(--green); }
+  .success-box p { color: #5a4e3a; line-height: 1.6; margin-bottom: 8px; }
+  .order-id { font-family: 'DM Mono', monospace; background: var(--warm); padding: 6px 14px; border-radius: 6px; display: inline-block; font-size: 0.9rem; margin: 8px 0; }
+  .continue-btn {
+    background: var(--gold); color: var(--ink); border: none; border-radius: 8px;
+    padding: 12px 28px; font-weight: 700; font-size: 1rem; cursor: pointer; margin-top: 16px; transition: all .2s;
+  }
+  .continue-btn:hover { background: var(--gold-light); }
+
+  /* FOOTER */
+  footer {
+    background: var(--ink); color: #c9bfad; padding: 48px 2rem 24px;
+    margin-top: 64px;
+  }
+  .footer-grid { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 32px; margin-bottom: 40px; }
+  .footer-col h4 { font-family: 'Playfair Display', serif; color: #fff; font-size: 1rem; margin-bottom: 14px; }
+  .footer-col p, .footer-col a { font-size: 0.85rem; line-height: 1.9; color: #a09080; text-decoration: none; display: block; }
+  .footer-col a:hover { color: var(--gold-light); }
+  .footer-bottom {
+    max-width: 1200px; margin: 0 auto;
+    border-top: 1px solid #2e2518; padding-top: 20px;
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+  }
+  .footer-bottom p { font-size: 0.8rem; color: #6a5e4e; }
+  .dbid { background: rgba(200,146,42,0.15); border: 1px solid rgba(200,146,42,0.3); color: var(--gold-light); padding: 3px 10px; border-radius: 5px; font-family: 'DM Mono', monospace; font-size: 0.78rem; }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: var(--ink); color: #fff; padding: 12px 22px; border-radius: 8px;
+    font-size: 0.9rem; font-weight: 500; z-index: 500; box-shadow: var(--shadow);
+    transition: transform .3s cubic-bezier(.4,0,.2,1); border-left: 4px solid var(--gold);
+    white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* RESPONSIVE */
+  @media (max-width: 600px) {
+    .hero-stats { gap: 20px; }
+    .form-row { grid-template-columns: 1fr; }
+    .nav-links { display: none; }
+    .cart-sidebar { width: 100vw; }
+  }
+
+  /* NO-RESULTS */
+  .no-results { text-align: center; padding: 60px 20px; grid-column: 1/-1; }
+  .no-results .nr-icon { font-size: 3rem; margin-bottom: 14px; }
+  .no-results p { color: #7a6e5a; }
+
+  /* PRODUCT IMAGES */
+  .product-img-real {
+    width: 100%; aspect-ratio: 3/4; object-fit: cover;
+    display: block; border-bottom: 1px solid var(--border);
+    background: var(--warm);
+    transition: transform .3s ease;
+  }
+  .product-card:hover .product-img-real { transform: scale(1.04); }
+  .product-img-wrap {
+    overflow: hidden; position: relative;
+    aspect-ratio: 3/4; background: var(--warm);
+  }
+
+  /* CAMPUS GALLERY */
+  .gallery-section {
+    max-width: 1200px; margin: 0 auto 0; padding: 0 1.5rem 2.5rem;
+  }
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 14px; margin-top: 1.2rem;
+  }
+  .gallery-card {
+    border-radius: var(--radius); overflow: hidden;
+    border: 1px solid var(--border); position: relative;
+    box-shadow: var(--shadow); transition: all .22s;
+  }
+  .gallery-card:hover { transform: translateY(-3px); box-shadow: 0 12px 36px rgba(26,18,8,0.16); }
+  .gallery-card img {
+    width: 100%; height: 200px; object-fit: cover; display: block;
+  }
+  .gallery-caption {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: linear-gradient(transparent, rgba(26,18,8,0.78));
+    color: #fff; padding: 24px 14px 10px;
+    font-size: 0.82rem; font-weight: 500;
+  }
+
+  /* WHATSAPP FLOAT */
+  .whatsapp-float {
+    position: fixed; bottom: 86px; right: 24px; z-index: 600;
+    display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
+  }
+  .whatsapp-bubble {
+    background: #25D366; color: #fff;
+    width: 56px; height: 56px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 20px rgba(37,211,102,0.45);
+    cursor: pointer; text-decoration: none;
+    transition: transform .2s, box-shadow .2s;
+    animation: wapulse 2.5s infinite;
+  }
+  .whatsapp-bubble:hover { transform: scale(1.1); box-shadow: 0 6px 28px rgba(37,211,102,0.6); animation: none; }
+  .whatsapp-bubble svg { width: 30px; height: 30px; fill: #fff; }
+  .whatsapp-tooltip {
+    background: #fff; border: 1px solid #e0e0e0;
+    border-radius: 10px; padding: 10px 14px;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.13);
+    max-width: 220px; font-size: 0.82rem; line-height: 1.5;
+    color: var(--ink);
+  }
+  .whatsapp-tooltip strong { color: #25D366; display: block; margin-bottom: 2px; }
+  .whatsapp-dismiss {
+    position: absolute; top: -8px; right: -6px;
+    width: 18px; height: 18px; background: #888; color: #fff;
+    border: none; border-radius: 50%; font-size: 0.65rem; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; line-height: 1;
+  }
+  @keyframes wapulse {
+    0%,100% { box-shadow: 0 4px 20px rgba(37,211,102,0.45); }
+    50% { box-shadow: 0 4px 32px rgba(37,211,102,0.75), 0 0 0 8px rgba(37,211,102,0.12); }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">
+    <div class="nav-logo-icon">📚</div>
+    <span class="nav-logo-text">UIU <span>BookStore</span></span>
+  </a>
+  <div class="nav-links">
+    <a href="#shop">Shop</a>
+    <a href="#footer">About</a>
+    <a href="#footer">Contact</a>
+  </div>
+  <div class="nav-right">
+    <button class="cart-btn" onclick="toggleCart()">
+      🛒 Cart <span class="cart-count" id="cartCount">0</span>
+    </button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">🎓 Official UIU Campus Bookstore</div>
+  <h1>Your Academic Journey<br>Starts <em>Here</em></h1>
+  <p>Textbooks, stationery, lab supplies, and more — curated for United International University students and faculty. Order online, pick up on campus.</p>
+  <div class="hero-ctas">
+    <a href="#shop" class="btn-primary">Browse Catalogue →</a>
+    <a href="#footer" class="btn-outline">Learn More</a>
+  </div>
+  <div class="hero-stats">
+    <div class="hero-stat"><strong>500+</strong><span>Books & Supplies</span></div>
+    <div class="hero-stat"><strong>24h</strong><span>Dispatch</span></div>
+    <div class="hero-stat"><strong>BOPIS</strong><span>Campus Pickup</span></div>
+  </div>
+</section>
+
+<!-- TRUST BAR -->
+<div class="trust-bar">
+  <div class="trust-item"><span class="trust-icon">✅</span> Official UIU Partner</div>
+  <div class="trust-item"><span class="trust-icon">🔒</span> Secure Checkout</div>
+  <div class="trust-item"><span class="trust-icon">🏫</span> Campus Pickup Available</div>
+  <div class="trust-item"><span class="trust-icon">💳</span> bKash · Cash on Delivery</div>
+  <div class="trust-item"><span class="trust-icon">↩️</span> 7-Day Returns</div>
+</div>
+
+<!-- SHOP -->
+<section class="shop-section" id="shop">
+  <div class="section-title">📖 Browse Catalogue</div>
+  <div class="section-sub">Textbooks, references, stationery, and lab supplies for all departments.</div>
+
+  <div class="search-filter-bar">
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchInput" placeholder="Search by title, author, or ISBN…" oninput="filterProducts()">
+    </div>
+    <select id="catFilter" onchange="filterProducts()">
+      <option value="">All Categories</option>
+      <option value="CSE">CSE / Engineering</option>
+      <option value="BBA">BBA / Business</option>
+      <option value="EEE">EEE</option>
+      <option value="English">English & Humanities</option>
+      <option value="Stationery">Stationery</option>
+      <option value="Lab">Lab Supplies</option>
+    </select>
+    <select id="priceFilter" onchange="filterProducts()">
+      <option value="">All Prices</option>
+      <option value="0-300">Under ৳300</option>
+      <option value="300-600">৳300 – ৳600</option>
+      <option value="600-1000">৳600 – ৳1,000</option>
+      <option value="1000+">Above ৳1,000</option>
+    </select>
+    <select id="availFilter" onchange="filterProducts()">
+      <option value="">All Availability</option>
+      <option value="In Stock">In Stock</option>
+      <option value="Low Stock">Low Stock</option>
+    </select>
+    <span class="filter-count" id="filterCount"></span>
+  </div>
+
+  <div class="product-grid" id="productGrid"></div>
+</section>
+
+<!-- CART SIDEBAR -->
+<div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
+<div class="cart-sidebar" id="cartSidebar">
+  <div class="cart-header">
+    <h2>🛒 Your Cart</h2>
+    <button class="cart-close" onclick="toggleCart()">✕</button>
+  </div>
+  <div class="cart-items" id="cartItems"></div>
+  <div class="cart-footer" id="cartFooter" style="display:none">
+    <div class="cart-subtotal"><span>Subtotal</span><span id="cartSubtotal">৳0</span></div>
+    <div class="cart-subtotal"><span>Shipping</span><span>৳50</span></div>
+    <div class="cart-total"><span>Total</span><span id="cartTotal">৳50</span></div>
+    <button class="checkout-btn" onclick="openCheckout()">Proceed to Checkout →</button>
+  </div>
+</div>
+
+<!-- CHECKOUT MODAL -->
+<div class="modal-overlay" id="checkoutModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>🧾 Checkout — UIU BookStore</h2>
+      <button class="cart-close" onclick="closeCheckout()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-section-title">👤 Customer Details</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Full Name *</label>
+          <input type="text" id="custName" placeholder="e.g. Rafiq Ahmed">
+        </div>
+        <div class="form-group">
+          <label>Student/Faculty ID *</label>
+          <input type="text" id="custId" placeholder="e.g. 011 XXX XXX">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Email *</label>
+          <input type="email" id="custEmail" placeholder="you@uiu.ac.bd">
+        </div>
+        <div class="form-group">
+          <label>Phone *</label>
+          <input type="tel" id="custPhone" placeholder="01XXXXXXXXX">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Delivery Address (if not pickup)</label>
+        <input type="text" id="custAddress" placeholder="House, Road, Area, Dhaka">
+      </div>
+
+      <div class="form-section-title" style="margin-top:20px">🏫 Campus Pickup (BOPIS)</div>
+      <div class="bopis-box">
+        <input type="checkbox" id="bopisCheck" onchange="toggleBopis()">
+        <div class="bopis-info">
+          <strong>✔ Pick Up at UIU Campus Store</strong>
+          <span>Free • Ready in 2–4 hours • UIU Main Building, Ground Floor, Room G-02, United City, Madani Ave, Dhaka 1212</span>
+        </div>
+      </div>
+
+      <div class="form-section-title" style="margin-top:10px">💳 Payment Method</div>
+      <div class="payment-options">
+        <label class="payment-option selected" onclick="selectPayment(this, 'cod')">
+          <input type="radio" name="payment" value="cod" checked>
+          <span class="payment-icon">💵</span>
+          <div class="payment-option-info">
+            <strong>Cash on Delivery (COD)</strong>
+            <span>Pay when your order arrives · Available for Dhaka</span>
+          </div>
+        </label>
+        <label class="payment-option" onclick="selectPayment(this, 'bkash')">
+          <input type="radio" name="payment" value="bkash">
+          <span class="payment-icon">📱</span>
+          <div class="payment-option-info">
+            <strong>bKash Mobile Banking</strong>
+            <span>Send to: 01XXXXXXX (Merchant) · Include Order ID in reference</span>
+          </div>
+        </label>
+        <label class="payment-option" onclick="selectPayment(this, 'sslcommerz')">
+          <input type="radio" name="payment" value="sslcommerz">
+          <span class="payment-icon">🏦</span>
+          <div class="payment-option-info">
+            <strong>Card / SSLCOMMERZ</strong>
+            <span>Visa, Mastercard, Debit · Secure gateway (test mode)</span>
+          </div>
+        </label>
+      </div>
+
+      <div class="form-section-title" style="margin-top:10px">📋 Order Summary</div>
+      <div id="checkoutSummary"></div>
+      <div class="order-total-row"><span>Grand Total</span><span id="checkoutTotal">৳0</span></div>
+
+      <button class="place-order-btn" onclick="placeOrder()">✅ Place Order Now</button>
+    </div>
+  </div>
+</div>
+
+<!-- SUCCESS -->
+<div class="success-modal" id="successModal">
+  <div class="success-box">
+    <div class="success-icon">🎉</div>
+    <h2>Order Confirmed!</h2>
+    <p>Thank you for shopping at <strong>UIU BookStore</strong>.<br>Your order ID is:</p>
+    <div class="order-id" id="orderId"></div>
+    <p id="successExtra" style="margin-top:10px; font-size:0.88rem"></p>
+    <button class="continue-btn" onclick="closeSuccess()">Continue Shopping</button>
+  </div>
+</div>
+
+<!-- CAMPUS GALLERY -->
+<section class="gallery-section">
+  <div class="section-title">📸 Our Campus Store</div>
+  <div class="section-sub">A peek inside the UIU BookStore — where students find everything they need.</div>
+  <div class="gallery-grid">
+    <div class="gallery-card">
+      <img src="https://images.unsplash.com/photo-1524578271613-d550eacf6090?w=600&q=80" alt="Bookstore interior" loading="lazy">
+      <div class="gallery-caption">📚 Browse thousands of academic titles</div>
+    </div>
+    <div class="gallery-card">
+      <img src="https://images.unsplash.com/photo-1497633762265-9d179a990aa6?w=600&q=80" alt="Stack of textbooks" loading="lazy">
+      <div class="gallery-caption">🎓 Textbooks for every department</div>
+    </div>
+    <div class="gallery-card">
+      <img src="https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?w=600&q=80" alt="Student reading" loading="lazy">
+      <div class="gallery-caption">📖 Study-ready resources at your fingertips</div>
+    </div>
+    <div class="gallery-card">
+      <img src="https://images.unsplash.com/photo-1583521214690-73421a1829a9?w=600&q=80" alt="Stationery supplies" loading="lazy">
+      <div class="gallery-caption">✏️ Stationery & lab supplies in stock</div>
+    </div>
+  </div>
+</section>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- FOOTER -->
+<footer id="footer">
+  <div class="footer-grid">
+    <div class="footer-col">
+      <h4>📚 UIU BookStore</h4>
+      <p>The official academic bookstore of United International University. Serving students and faculty since 2010.</p>
+      <p style="margin-top:10px">📍 UIU Main Building, G-02<br>United City, Madani Ave, Dhaka 1212</p>
+      <p>📞 +880 2-XXXX-XXXX</p>
+      <p>✉️ bookstore@uiu.ac.bd</p>
+      <p><a href="https://wa.me/8801XXXXXXXXX" target="_blank" rel="noopener" style="color:#25D366; font-weight:600;">💬 WhatsApp Support</a></p>
+    </div>
+    <div class="footer-col">
+      <h4>Quick Links</h4>
+      <a href="#shop">Browse Books</a>
+      <a href="#shop">Stationery</a>
+      <a href="#shop">Lab Supplies</a>
+      <a href="#footer">Campus Pickup Info</a>
+      <a href="#footer">Track Order</a>
+    </div>
+    <div class="footer-col">
+      <h4>Policies</h4>
+      <a href="#">Return Policy</a>
+      <a href="#">Refund Policy</a>
+      <a href="#">Privacy Notice</a>
+      <a href="#">Terms & Conditions</a>
+      <a href="#">Delivery Information</a>
+    </div>
+    <div class="footer-col">
+      <h4>Return Policy Summary</h4>
+      <p>Unused books and supplies may be returned within <strong style="color:#c9bfad">7 days</strong> of purchase with receipt. Items must be in original condition. Digital codes and consumables are non-refundable.</p>
+      <p style="margin-top:10px"><strong style="color:#c9bfad">Privacy:</strong> We collect only necessary data for order fulfilment. We never sell your data to third parties.</p>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2026 UIU BookStore · United International University · All rights reserved.</p>
+    <p>DBID: <span class="dbid">DBID-UIU-2026-BS-0042</span></p>
+  </div>
+</footer>
+
+<!-- WHATSAPP FLOAT -->
+<div class="whatsapp-float" id="waFloat">
+  <div class="whatsapp-tooltip" id="waTooltip" style="position:relative">
+    <button class="whatsapp-dismiss" onclick="document.getElementById('waTooltip').style.display='none'" title="Dismiss">✕</button>
+    <strong>💬 Chat on WhatsApp</strong>
+    Need help? Message us directly — we reply within minutes!
+  </div>
+  <a class="whatsapp-bubble" href="https://wa.me/8801XXXXXXXXX?text=Hello%20UIU%20BookStore!%20I%20need%20help%20with%20my%20order." target="_blank" rel="noopener" title="Chat with UIU BookStore on WhatsApp">
+    <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+      <path d="M16.003 2.667C8.639 2.667 2.667 8.639 2.667 16c0 2.349.637 4.546 1.748 6.432L2.667 29.333l7.131-1.716A13.28 13.28 0 0 0 16.003 29.333c7.364 0 13.33-5.972 13.33-13.333 0-7.364-5.966-13.333-13.33-13.333zm0 24.24a11 11 0 0 1-5.617-1.537l-.404-.24-4.232 1.02 1.07-4.115-.265-.424A10.976 10.976 0 0 1 5.003 16c0-6.073 4.927-11 11-11s11 4.927 11 11-4.927 11-11 11zm6.03-8.235c-.33-.165-1.956-.965-2.259-1.075-.303-.11-.523-.165-.744.165-.22.33-.853 1.075-1.046 1.294-.193.22-.385.247-.715.082-.33-.165-1.394-.514-2.656-1.638-.982-.875-1.644-1.956-1.836-2.286-.193-.33-.021-.508.145-.672.15-.148.33-.385.495-.578.165-.193.22-.33.33-.55.11-.22.055-.413-.027-.578-.083-.165-.744-1.792-1.02-2.454-.268-.641-.54-.553-.744-.563l-.633-.011a1.21 1.21 0 0 0-.878.413c-.303.33-1.154 1.128-1.154 2.75s1.182 3.19 1.347 3.41c.165.22 2.327 3.554 5.64 4.985.788.34 1.403.543 1.882.695.79.252 1.51.216 2.079.131.634-.094 1.956-.8 2.232-1.573.275-.771.275-1.433.193-1.573-.083-.138-.303-.22-.633-.385z"/>
+    </svg>
+  </a>
+</div>
+
+<script>
+// ============================================================
+// PRODUCT DATA — 20 items
+// ============================================================
+const PRODUCTS = [
+  { id:1, title:"Introduction to Algorithms", author:"Cormen, Leiserson, Rivest & Stein", cat:"CSE", price:950, oldPrice:1100, avail:"In Stock", badge:"", emoji:"📘", img:"https://covers.openlibrary.org/b/isbn/9780262033848-M.jpg" },
+  { id:2, title:"Operating System Concepts", author:"Silberschatz, Galvin & Gagne", cat:"CSE", price:820, oldPrice:null, avail:"In Stock", badge:"", emoji:"🖥️", img:"https://covers.openlibrary.org/b/isbn/9781119320913-M.jpg" },
+  { id:3, title:"Computer Networks", author:"Tanenbaum & Wetherall", cat:"CSE", price:780, oldPrice:null, avail:"Low Stock", badge:"Low", emoji:"🌐", img:"https://covers.openlibrary.org/b/isbn/9780132126953-M.jpg" },
+  { id:4, title:"Database System Concepts", author:"Korth, Silberschatz & Sudarshan", cat:"CSE", price:860, oldPrice:1000, avail:"In Stock", badge:"Sale", emoji:"🗄️", img:"https://covers.openlibrary.org/b/isbn/9780078022159-M.jpg" },
+  { id:5, title:"Principles of Marketing", author:"Kotler & Armstrong", cat:"BBA", price:1100, oldPrice:null, avail:"In Stock", badge:"New", emoji:"📊", img:"https://covers.openlibrary.org/b/isbn/9780135917046-M.jpg" },
+  { id:6, title:"Financial Accounting", author:"Weygandt, Kimmel & Kieso", cat:"BBA", price:990, oldPrice:1150, avail:"In Stock", badge:"Sale", emoji:"💰", img:"https://covers.openlibrary.org/b/isbn/9781119491811-M.jpg" },
+  { id:7, title:"Managerial Economics", author:"Salvatore", cat:"BBA", price:750, oldPrice:null, avail:"In Stock", badge:"", emoji:"📈", img:"https://covers.openlibrary.org/b/isbn/9780199397129-M.jpg" },
+  { id:8, title:"Business Communication", author:"Bovée & Thill", cat:"BBA", price:620, oldPrice:null, avail:"Low Stock", badge:"Low", emoji:"💼", img:"https://covers.openlibrary.org/b/isbn/9780134729404-M.jpg" },
+  { id:9, title:"Electric Circuits", author:"Nilsson & Riedel", cat:"EEE", price:870, oldPrice:null, avail:"In Stock", badge:"", emoji:"⚡", img:"https://covers.openlibrary.org/b/isbn/9780134746968-M.jpg" },
+  { id:10, title:"Signals & Systems", author:"Oppenheim & Willsky", cat:"EEE", price:920, oldPrice:null, avail:"In Stock", badge:"New", emoji:"📡", img:"https://covers.openlibrary.org/b/isbn/9780138147570-M.jpg" },
+  { id:11, title:"Engineering Electromagnetics", author:"Hayt & Buck", cat:"EEE", price:800, oldPrice:950, avail:"In Stock", badge:"Sale", emoji:"🔌", img:"https://covers.openlibrary.org/b/isbn/9780073380667-M.jpg" },
+  { id:12, title:"Technical Writing & Comm.", author:"Markel & Selber", cat:"English", price:540, oldPrice:null, avail:"In Stock", badge:"", emoji:"✍️", img:"https://covers.openlibrary.org/b/isbn/9781319058524-M.jpg" },
+  { id:13, title:"English for Academic Purposes", author:"Jordan", cat:"English", price:480, oldPrice:null, avail:"Low Stock", badge:"Low", emoji:"📖", img:"https://covers.openlibrary.org/b/isbn/9780521568814-M.jpg" },
+  { id:14, title:"A4 Notebook (200 Pages)", author:"UIU Brand", cat:"Stationery", price:95, oldPrice:null, avail:"In Stock", badge:"", emoji:"📓", img:"https://images.unsplash.com/photo-1531346878377-a5be20888e57?w=300&h=400&fit=crop" },
+  { id:15, title:"Graph Paper Pad (A3)", author:"UIU Brand", cat:"Stationery", price:75, oldPrice:null, avail:"In Stock", badge:"", emoji:"📐", img:"https://images.unsplash.com/photo-1568667256549-094345857637?w=300&h=400&fit=crop" },
+  { id:16, title:"Scientific Calculator Casio fx-991EX", author:"Casio", cat:"Stationery", price:1350, oldPrice:1500, avail:"In Stock", badge:"Sale", emoji:"🧮", img:"https://images.unsplash.com/photo-1611532736597-de2d4265fba3?w=300&h=400&fit=crop" },
+  { id:17, title:"Staedtler Pencil Set (12pc)", author:"Staedtler", cat:"Stationery", price:180, oldPrice:null, avail:"In Stock", badge:"New", emoji:"✏️", img:"https://images.unsplash.com/photo-1585336261022-680e295ce3fe?w=300&h=400&fit=crop" },
+  { id:18, title:"Lab Safety Goggles", author:"Generic", cat:"Lab", price:220, oldPrice:null, avail:"In Stock", badge:"", emoji:"🥽", img:"https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?w=300&h=400&fit=crop" },
+  { id:19, title:"Lab Coat (White, M/L/XL)", author:"UIU Brand", cat:"Lab", price:380, oldPrice:null, avail:"Low Stock", badge:"Low", emoji:"🥼", img:"https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=300&h=400&fit=crop" },
+  { id:20, title:"Breadboard & Jumper Wire Kit", author:"Generic", cat:"Lab", price:290, oldPrice:null, avail:"In Stock", badge:"New", emoji:"🔧", img:"https://images.unsplash.com/photo-1518770660439-4636190af475?w=300&h=400&fit=crop" },
+];
+
+let cart = [];
+let cartOpen = false;
+
+// ============================================================
+// RENDER PRODUCTS
+// ============================================================
+function renderProducts(list) {
+  const grid = document.getElementById('productGrid');
+  document.getElementById('filterCount').textContent = `${list.length} item${list.length!==1?'s':''} found`;
+  if (!list.length) {
+    grid.innerHTML = `<div class="no-results"><div class="nr-icon">🔎</div><p>No products match your search. Try different keywords or filters.</p></div>`;
+    return;
+  }
+  grid.innerHTML = list.map(p => {
+    const inCart = cart.find(c=>c.id===p.id);
+    const disabled = p.avail==='Out of Stock' ? 'disabled' : '';
+    const badgeHtml = p.badge ? `<span class="badge badge-${p.badge==='New'?'new':p.badge==='Sale'?'sale':'low'}">${p.badge}</span>` : '';
+    const oldPriceHtml = p.oldPrice ? `<span class="old-price">৳${p.oldPrice}</span>` : '';
+    const availClass = p.avail==='In Stock' ? 'avail-in' : p.avail==='Low Stock' ? 'avail-low' : 'avail-out';
+    const availIcon = p.avail==='In Stock' ? '✅' : p.avail==='Low Stock' ? '⚠️' : '❌';
+    return `
+    <div class="product-card" onclick="quickAdd(${p.id}, event)">
+      <div class="product-img-wrap">
+        <img class="product-img-real" src="${p.img}" alt="${p.title}"
+          onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" loading="lazy">
+        <div class="product-img-placeholder" style="display:none; position:absolute; inset:0; width:100%; height:100%;">
+          <div class="book-spine"></div>
+          <span style="font-size:2.8rem">${p.emoji}</span>
+        </div>
+        ${badgeHtml}
+      </div>
+      <div class="product-info">
+        <div class="product-cat">${p.cat}</div>
+        <div class="product-title">${p.title}</div>
+        <div class="product-author">${p.author}</div>
+        <div class="product-avail ${availClass}" style="font-size:0.75rem">${availIcon} ${p.avail}</div>
+        <div class="product-footer">
+          <div class="product-price">${oldPriceHtml}৳${p.price}</div>
+          <button class="add-btn" ${disabled} onclick="addToCart(${p.id}); event.stopPropagation();">${inCart?'✓ In Cart':'Add to Cart'}</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function filterProducts() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const cat = document.getElementById('catFilter').value;
+  const price = document.getElementById('priceFilter').value;
+  const avail = document.getElementById('availFilter').value;
+  let list = PRODUCTS;
+  if (q) list = list.filter(p => p.title.toLowerCase().includes(q) || p.author.toLowerCase().includes(q) || p.cat.toLowerCase().includes(q));
+  if (cat) list = list.filter(p => p.cat === cat);
+  if (avail) list = list.filter(p => p.avail === avail);
+  if (price) {
+    if (price === '0-300') list = list.filter(p => p.price < 300);
+    else if (price === '300-600') list = list.filter(p => p.price >= 300 && p.price < 600);
+    else if (price === '600-1000') list = list.filter(p => p.price >= 600 && p.price <= 1000);
+    else if (price === '1000+') list = list.filter(p => p.price > 1000);
+  }
+  renderProducts(list);
+}
+
+renderProducts(PRODUCTS);
+
+// ============================================================
+// CART
+// ============================================================
+function addToCart(id) {
+  const p = PRODUCTS.find(x=>x.id===id);
+  const existing = cart.find(c=>c.id===id);
+  if (existing) { existing.qty++; }
+  else { cart.push({...p, qty:1}); }
+  updateCartUI();
+  filterProducts();
+  showToast(`📚 "${p.title}" added to cart!`);
+}
+
+function quickAdd(id, e) { /* card click — do nothing special */ }
+
+function removeFromCart(id) {
+  cart = cart.filter(c=>c.id!==id);
+  updateCartUI(); filterProducts();
+}
+
+function changeQty(id, delta) {
+  const item = cart.find(c=>c.id===id);
+  if (!item) return;
+  item.qty += delta;
+  if (item.qty <= 0) removeFromCart(id);
+  else { updateCartUI(); }
+}
+
+function updateCartUI() {
+  const total = cart.reduce((s,c)=>s+c.price*c.qty,0);
+  document.getElementById('cartCount').textContent = cart.reduce((s,c)=>s+c.qty,0);
+  const items = document.getElementById('cartItems');
+  const footer = document.getElementById('cartFooter');
+  if (!cart.length) {
+    items.innerHTML = `<div class="cart-empty"><div class="empty-icon">🛒</div><p>Your cart is empty.<br>Add some books!</p></div>`;
+    footer.style.display = 'none'; return;
+  }
+  footer.style.display = 'block';
+  items.innerHTML = cart.map(c=>`
+    <div class="cart-item">
+      <div class="cart-item-img">${c.emoji}</div>
+      <div class="cart-item-info">
+        <div class="cart-item-title">${c.title}</div>
+        <div class="cart-item-price">৳${c.price} each</div>
+        <div class="cart-item-controls">
+          <button class="qty-btn" onclick="changeQty(${c.id},-1)">−</button>
+          <span class="qty-num">${c.qty}</span>
+          <button class="qty-btn" onclick="changeQty(${c.id},1)">+</button>
+          <button class="remove-btn" onclick="removeFromCart(${c.id})">🗑</button>
+        </div>
+      </div>
+    </div>`).join('');
+  document.getElementById('cartSubtotal').textContent = `৳${total}`;
+  document.getElementById('cartTotal').textContent = `৳${total+50}`;
+}
+
+function toggleCart() {
+  cartOpen = !cartOpen;
+  document.getElementById('cartSidebar').classList.toggle('open', cartOpen);
+  document.getElementById('cartOverlay').classList.toggle('open', cartOpen);
+}
+
+// ============================================================
+// CHECKOUT
+// ============================================================
+function openCheckout() {
+  if (!cart.length) { showToast('⚠️ Your cart is empty!'); return; }
+  toggleCart();
+  const total = cart.reduce((s,c)=>s+c.price*c.qty,0);
+  document.getElementById('checkoutSummary').innerHTML = cart.map(c=>`
+    <div class="order-summary-row"><span>${c.emoji} ${c.title} ×${c.qty}</span><span>৳${c.price*c.qty}</span></div>`).join('')
+    + `<div class="order-summary-row"><span>Shipping</span><span>৳50</span></div>`;
+  document.getElementById('checkoutTotal').textContent = `৳${total+50}`;
+  document.getElementById('checkoutModal').classList.add('open');
+}
+
+function closeCheckout() { document.getElementById('checkoutModal').classList.remove('open'); }
+
+function selectPayment(el, val) {
+  document.querySelectorAll('.payment-option').forEach(o=>o.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function toggleBopis() {
+  const chk = document.getElementById('bopisCheck');
+  const addr = document.getElementById('custAddress');
+  if (chk.checked) { addr.placeholder = "Pickup selected — no delivery address needed"; addr.disabled = true; addr.value = ""; }
+  else { addr.placeholder = "House, Road, Area, Dhaka"; addr.disabled = false; }
+}
+
+function placeOrder() {
+  const name = document.getElementById('custName').value.trim();
+  const email = document.getElementById('custEmail').value.trim();
+  const phone = document.getElementById('custPhone').value.trim();
+  const id = document.getElementById('custId').value.trim();
+  if (!name||!email||!phone||!id) { showToast('⚠️ Please fill all required fields!'); return; }
+  const payment = document.querySelector('input[name="payment"]:checked')?.value || 'cod';
+  const bopis = document.getElementById('bopisCheck').checked;
+  const orderId = 'UIU-' + Date.now().toString().slice(-7);
+  document.getElementById('orderId').textContent = orderId;
+  const payLabels = {cod:'Cash on Delivery', bkash:'bKash Mobile Banking', sslcommerz:'Card/SSLCOMMERZ'};
+  document.getElementById('successExtra').textContent =
+    `Payment: ${payLabels[payment]} · ${bopis ? 'Campus Pickup at UIU G-02' : 'Delivery to address provided'}`;
+  closeCheckout();
+  document.getElementById('successModal').classList.add('open');
+  cart = []; updateCartUI(); filterProducts();
+}
+
+function closeSuccess() { document.getElementById('successModal').classList.remove('open'); }
+
+// ============================================================
+// TOAST
+// ============================================================
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2600);
+}
+</script>
+</body>
+</html>
